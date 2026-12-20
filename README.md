@@ -174,7 +174,7 @@ the wiki's `extensions/` (or `user-extensions/` on Canasta).
 ## Tests
 
 PHPUnit tests live under `tests/phpunit/{unit,integration}/`. Both
-suites run in CI (see `.github/workflows/ci.yml`).
+suites run in CI on MediaWiki 1.43 and 1.47 (see `.github/workflows/ci.yml`).
 
 The **unit** suite runs against a MediaWiki checkout with dev
 dependencies (`composer install` in the MediaWiki root):
@@ -187,7 +187,7 @@ The **integration** suite (`@group Database`) needs a real MediaWiki
 install + database; run it with MediaWiki's standard runner:
 
 ```
-php tests/phpunit/phpunit.php extensions/ReceiptScanner/tests/phpunit/integration/
+composer phpunit -- extensions/ReceiptScanner/tests/phpunit/integration/
 ```
 
 The extension-local `phpunit.xml.dist` + `bootstrap.php` provide a

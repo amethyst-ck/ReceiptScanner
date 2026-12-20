@@ -7,16 +7,26 @@ on:
 
 jobs:
   php-unit:
-    name: PHP unit suite (MediaWiki 1.43)
+    name: PHP unit suite (MediaWiki ${{ matrix.mediawiki }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mediawiki: '1.43'
+            branch: REL1_43
+            php: '8.3'
+          - mediawiki: '1.47'
+            branch: REL1_47
+            php: '8.4'
     steps:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           tools: composer
-      - name: Clone MediaWiki REL1_43
-        run: git clone --depth 1 -b REL1_43 https://github.com/wikimedia/mediawiki.git mediawiki
+      - name: Clone MediaWiki ${{ matrix.branch }}
+        run: git clone --depth 1 -b ${{ matrix.branch }} https://github.com/wikimedia/mediawiki.git mediawiki
       - name: Check out the repository
         uses: actions/checkout@v4
         with:
@@ -34,13 +44,32 @@ jobs:
           --testsuite unit
 
   php-integration:
-    name: PHP integration suite (MediaWiki 1.43 + MariaDB)
+    name: PHP integration suite (MediaWiki ${{ matrix.mediawiki }} + MariaDB)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each MediaWiki version runs with the PHP and MariaDB versions the
+        # matching Canasta release ships. Cargo and PageForms are pinned to
+        # the RecommendedRevisions commits for that MediaWiki version.
+        include:
+          - mediawiki: '1.43'
+            branch: REL1_43
+            php: '8.3'
+            mariadb: '10.11'
+            cargo: 2eeb4575748ee5be024038c69c740a7213d944a4
+            pageforms: b3e62bd2e36387b5328457afccd3c00ce8f28cce
+          - mediawiki: '1.47'
+            branch: REL1_47
+            php: '8.4'
+            mariadb: '11.4'
+            cargo: 179c56364178eb4a9b87b07638ab7030b1cd5369
+            pageforms: 3bb0cc220f1df00a2ef51146d2f51a6dac2339d9
     # ReceiptScanner ships a MySQL/MariaDB schema (sql/tables.sql), and
     # Canasta runs on MariaDB, so test against MariaDB rather than SQLite.
     services:
       mariadb:
-        image: mariadb:10.11
+        image: mariadb:${{ matrix.mariadb }}
         env:
           MARIADB_ROOT_PASSWORD: rootpass
           MARIADB_DATABASE: wikidb
@@ -53,11 +82,11 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           extensions: mbstring, intl, calendar, mysqli, pdo_mysql, xml, gd
           tools: composer
-      - name: Clone MediaWiki REL1_43
-        run: git clone --depth 1 -b REL1_43 https://github.com/wikimedia/mediawiki.git mediawiki
+      - name: Clone MediaWiki ${{ matrix.branch }}
+        run: git clone --depth 1 -b ${{ matrix.branch }} https://github.com/wikimedia/mediawiki.git mediawiki
       - name: Check out the repository
         uses: actions/checkout@v4
         with:
@@ -66,15 +95,13 @@ jobs:
         run: cp -r src mediawiki/extensions/ReceiptScanner
       # ReceiptScanner hard-requires PageForms and Cargo, so the installer
       # needs them present even though the integration tests don't use them.
-      # Pinned to the RecommendedRevisions commits for MediaWiki 1.43
-      # (Cargo has no REL1_43 branch).
       - name: Clone required extensions
         working-directory: mediawiki/extensions
         run: |
           git clone https://github.com/wikimedia/mediawiki-extensions-Cargo.git Cargo
-          git -C Cargo checkout 2eeb4575748ee5be024038c69c740a7213d944a4
+          git -C Cargo checkout ${{ matrix.cargo }}
           git clone https://github.com/wikimedia/mediawiki-extensions-PageForms.git PageForms
-          git -C PageForms checkout b3e62bd2e36387b5328457afccd3c00ce8f28cce
+          git -C PageForms checkout ${{ matrix.pageforms }}
       - name: Install MediaWiki PHP dependencies
         working-directory: mediawiki
         run: composer install --no-interaction --no-progress
@@ -92,4 +119,6 @@ jobs:
           php maintenance/update.php --quick
       - name: Run integration suite
         working-directory: mediawiki
-        run: php tests/phpunit/phpunit.php extensions/ReceiptScanner/tests/phpunit/integration/
+        # MediaWiki 1.47 removed tests/phpunit/phpunit.php; `composer phpunit`
+        # works on both (on 1.47 it first generates the PHPUnit config).
+        run: composer phpunit -- extensions/ReceiptScanner/tests/phpunit/integration/
