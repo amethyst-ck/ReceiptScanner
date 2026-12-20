@@ -8,6 +8,7 @@ use MediaWiki\Extension\ReceiptScanner\ReceiptKind;
 use MediaWiki\Extension\ReceiptScanner\Services\QueueStore;
 use MediaWiki\Extension\ReceiptScanner\Services\UnlinkedFilesStore;
 use MediaWiki\Html\Html;
+use MediaWiki\Request\WebRequest;
 use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\Title\TitleFactory;
 use RepoGroup;
@@ -48,8 +49,7 @@ class SpecialUnlinkedFiles extends SpecialPage {
 			&& $csrf->matchToken( $req->getVal( 'wpEditToken' ) )
 		) {
 			$filename = $req->getRawVal( 'process' );
-			$kind = ReceiptKind::tryFrom( (string)$req->getRawVal( 'kind', '' ) )
-				?? ReceiptKind::Expense;
+			$kind = $this->requestedKind( $req );
 			if ( $filename ) {
 				$this->enqueueExistingFile( $filename, $kind );
 				$this->getOutput()->redirect(
@@ -61,6 +61,11 @@ class SpecialUnlinkedFiles extends SpecialPage {
 
 		$unlinked = $this->unlinkedFilesStore->findUnlinkedFiles( self::LIMIT );
 		$this->renderList( $unlinked );
+	}
+
+	/** The kind the clicked "Process" button names; Expense when absent or unknown. */
+	private function requestedKind( WebRequest $req ): ReceiptKind {
+		return ReceiptKind::tryFrom( $req->getRawVal( 'kind' ) ?? '' ) ?? ReceiptKind::Expense;
 	}
 
 	private function enqueueExistingFile( string $filename, ReceiptKind $kind ): void {

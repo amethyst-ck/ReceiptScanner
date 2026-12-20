@@ -88,7 +88,7 @@ class SpecialLedger extends SpecialPage {
 	}
 
 	private function parseFilters( WebRequest $req ): array {
-		$preset = $req->getRawVal( 'range', 'this_year' );
+		$preset = $req->getRawVal( 'range' ) ?? 'this_year';
 		$from = $req->getRawVal( 'from' );
 		$to = $req->getRawVal( 'to' );
 		if ( $preset !== 'custom' ) {
@@ -96,7 +96,7 @@ class SpecialLedger extends SpecialPage {
 		}
 		return [
 			'preset' => $preset,
-			'kind' => $req->getRawVal( 'kind', LedgerKindFilter::Both->value ),
+			'kind' => $req->getRawVal( 'kind' ) ?? LedgerKindFilter::Both->value,
 			'from' => $from,
 			'to' => $to,
 			'min' => $req->getRawVal( 'min' ),

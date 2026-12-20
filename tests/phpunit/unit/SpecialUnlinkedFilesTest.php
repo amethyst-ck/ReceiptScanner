@@ -13,6 +13,8 @@ use MediaWiki\Linker\LinkRenderer;
 use MediaWiki\Message\Message;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Permissions\Authority;
+use MediaWiki\Request\FauxRequest;
+use MediaWiki\Request\WebRequest;
 use MediaWiki\Session\CsrfTokenSet;
 use MediaWiki\Title\Title;
 use MediaWiki\Title\TitleFactory;
@@ -273,5 +275,43 @@ class SpecialUnlinkedFilesTest extends MediaWikiUnitTestCase {
 
 		$h = $this->build( null, $repoGroup, $queueStore, $jobQueueGroup );
 		$this->call( $h['page'], 'enqueueExistingFile', 'r.pdf', ReceiptKind::Income );
+	}
+
+	// ----- requestedKind -----
+
+	/**
+	 * A request that ignores getRawVal()'s second argument, as MediaWiki
+	 * 1.47 does, so these tests catch a call relying on it on 1.43 too.
+	 */
+	private function request( array $params ): WebRequest {
+		return new class( $params ) extends FauxRequest {
+			public function getRawVal( $name, $default = null ): ?string {
+				return parent::getRawVal( $name );
+			}
+		};
+	}
+
+	public function testRequestedKindDefaultsToExpense(): void {
+		$h = $this->build();
+		$this->assertSame(
+			ReceiptKind::Expense,
+			$this->call( $h['page'], 'requestedKind', $this->request( [ 'process' => 'r.pdf' ] ) )
+		);
+	}
+
+	public function testRequestedKindReadsIncome(): void {
+		$h = $this->build();
+		$this->assertSame(
+			ReceiptKind::Income,
+			$this->call( $h['page'], 'requestedKind', $this->request( [ 'kind' => 'income' ] ) )
+		);
+	}
+
+	public function testRequestedKindFallsBackToExpenseForUnknownKinds(): void {
+		$h = $this->build();
+		$this->assertSame(
+			ReceiptKind::Expense,
+			$this->call( $h['page'], 'requestedKind', $this->request( [ 'kind' => 'refund' ] ) )
+		);
 	}
 }

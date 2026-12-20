@@ -334,4 +334,8 @@ class SpecialUploadReceiptTest extends MediaWikiUnitTestCase {
 		$this->assertSame( 0, $state['newUploads'] );
 		$this->assertTrue( $seen[$sha] );  // SHA recorded for later dedupe
 	}
+
+	public function testRequiresTheUploadRight(): void {
+		$this->assertSame( 'upload', $this->build()->getRestriction() );
+	}
 }

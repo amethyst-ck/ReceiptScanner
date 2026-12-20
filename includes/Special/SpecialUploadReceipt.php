@@ -27,7 +27,17 @@ class SpecialUploadReceipt extends SpecialPage {
 		private readonly JobQueueGroup $jobQueueGroup,
 		private readonly RepoGroup $repoGroup
 	) {
-		parent::__construct( 'UploadReceipt', 'upload' );
+		// MediaWiki 1.47 reads the restriction from getRestriction() and
+		// rejects it as a constructor argument; older versions need it there.
+		if ( version_compare( MW_VERSION, '1.47', '>=' ) ) {
+			parent::__construct( 'UploadReceipt' );
+		} else {
+			parent::__construct( 'UploadReceipt', 'upload' );
+		}
+	}
+
+	public function getRestriction(): string {
+		return 'upload';
 	}
 
 	public function execute( $subPage ) {
