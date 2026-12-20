@@ -20,7 +20,7 @@
 		  integration  extends MediaWikiIntegrationTestCase; needs a real
 		               MediaWiki install + database, so run it with
 		               MediaWiki's standard runner rather than this config:
-		                 php tests/phpunit/phpunit.php extensions/ReceiptScanner/tests/phpunit/integration/
+		                 composer phpunit, passing extensions/ReceiptScanner/tests/phpunit/integration/
 		               (Formerly blocked by CanastaBase #167, fixed by #181.)
 
 		CI runs both; see .github/workflows/ci.yml.
