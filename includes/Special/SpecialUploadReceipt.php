@@ -27,13 +27,7 @@ class SpecialUploadReceipt extends SpecialPage {
 		private readonly JobQueueGroup $jobQueueGroup,
 		private readonly RepoGroup $repoGroup
 	) {
-		// MediaWiki 1.47 reads the restriction from getRestriction() and
-		// rejects it as a constructor argument; older versions need it there.
-		if ( version_compare( MW_VERSION, '1.47', '>=' ) ) {
-			parent::__construct( 'UploadReceipt' );
-		} else {
-			parent::__construct( 'UploadReceipt', 'upload' );
-		}
+		parent::__construct( 'UploadReceipt' );
 	}
 
 	public function getRestriction(): string {
@@ -341,8 +335,7 @@ class SpecialUploadReceipt extends SpecialPage {
 		}
 
 		// UploadFromFile doesn't check page protection or reupload rights.
-		$permErrors = $upload->verifyTitlePermissions( $user );
-		if ( $permErrors !== true ) {
+		if ( !$upload->authorizeUpload( $user )->isGood() ) {
 			$state['errors'][] = $this->msg( 'receiptscanner-upload-forbidden' )
 				->plaintextParams( $wikiName )->text();
 			return;
