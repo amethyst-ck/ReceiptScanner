@@ -35,12 +35,7 @@ require_once "$mwRoot/tests/phpunit/bootstrap.common.php";
 $GLOBALS['wgAutoloadClasses'] = [];
 $GLOBALS['wgBaseDirectory'] = MW_INSTALL_PATH;
 TestSetup::requireOnceInGlobalScope( MW_INSTALL_PATH . '/includes/AutoLoader.php' );
-// MediaWiki 1.47 renamed tests/common to tests/Common.
-$testsAutoLoader = MW_INSTALL_PATH . '/tests/Common/TestsAutoLoader.php';
-if ( !is_file( $testsAutoLoader ) ) {
-	$testsAutoLoader = MW_INSTALL_PATH . '/tests/common/TestsAutoLoader.php';
-}
-TestSetup::requireOnceInGlobalScope( $testsAutoLoader );
+TestSetup::requireOnceInGlobalScope( MW_INSTALL_PATH . '/tests/Common/TestsAutoLoader.php' );
 TestSetup::requireOnceInGlobalScope( MW_INSTALL_PATH . '/includes/Defines.php' );
 TestSetup::requireOnceInGlobalScope( MW_INSTALL_PATH . '/includes/GlobalFunctions.php' );
 foreach ( MediaWiki\MainConfigSchema::listDefaultValues( 'wg' ) as $var => $value ) {

@@ -19,10 +19,9 @@ use RepoGroup;
  *     against MediaWiki's prohibited-extension validator.
  *   - processUpload — per-file classify-and-dispatch helper. Covered
  *     here for the SHA-based branches (rejected, intraBatchDupe,
- *     alreadyActive, reEnqueued). The new-upload branch ends in
- *     UploadFromFile + performUpload, which writes to disk and runs
- *     the wiki's edit pipeline — integration territory, unblocked
- *     once CanastaBase #167 lands.
+ *     alreadyActive, reEnqueued, alreadyReviewed). The new-upload
+ *     branch writes to disk and runs the wiki's edit pipeline, so the
+ *     integration suite's SpecialUploadReceiptTest covers it.
  *
  * @covers \MediaWiki\Extension\ReceiptScanner\Special\SpecialUploadReceipt::sanitizeFilename
  * @covers \MediaWiki\Extension\ReceiptScanner\Special\SpecialUploadReceipt::processUpload

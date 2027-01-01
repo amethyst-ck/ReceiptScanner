@@ -18,16 +18,8 @@ use ReflectionMethod;
  */
 class SpecialLedgerFiltersTest extends MediaWikiUnitTestCase {
 
-	/**
-	 * A request that ignores getRawVal()'s second argument, as MediaWiki
-	 * 1.47 does, so these tests catch a call relying on it on 1.43 too.
-	 */
 	private function request( array $params ): WebRequest {
-		return new class( $params ) extends FauxRequest {
-			public function getRawVal( $name, $default = null ): ?string {
-				return parent::getRawVal( $name );
-			}
-		};
+		return new FauxRequest( $params );
 	}
 
 	private function parseFilters( array $params ): array {

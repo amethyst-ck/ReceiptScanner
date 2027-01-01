@@ -7,7 +7,7 @@ sidecar lives in the [ReceiptScannerApp repository](https://github.com/amethyst-
 
 ## Requirements
 
-- MediaWiki >= 1.43
+- MediaWiki >= 1.47
 - PageForms and Cargo
 - A reachable `receipt-scanner` sidecar
 - The MediaWiki job runner healthy (CanastaBase ships `mw_job_runner.sh`)
@@ -174,7 +174,7 @@ the wiki's `extensions/` (or `user-extensions/` on Canasta).
 ## Tests
 
 PHPUnit tests live under `tests/phpunit/{unit,integration}/`. Both
-suites run in CI on MediaWiki 1.43 and 1.47 (see `.github/workflows/ci.yml`).
+suites run in CI on MediaWiki 1.47 (see `.github/workflows/ci.yml`).
 
 The **unit** suite runs against a MediaWiki checkout with dev
 dependencies (`composer install` in the MediaWiki root):

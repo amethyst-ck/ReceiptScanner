@@ -13,9 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - mediawiki: '1.43'
-            branch: REL1_43
-            php: '8.3'
           - mediawiki: '1.47'
             branch: REL1_47
             php: '8.4'
@@ -53,12 +50,6 @@ jobs:
         # matching Canasta release ships. Cargo and PageForms are pinned to
         # the RecommendedRevisions commits for that MediaWiki version.
         include:
-          - mediawiki: '1.43'
-            branch: REL1_43
-            php: '8.3'
-            mariadb: '10.11'
-            cargo: 2eeb4575748ee5be024038c69c740a7213d944a4
-            pageforms: b3e62bd2e36387b5328457afccd3c00ce8f28cce
           - mediawiki: '1.47'
             branch: REL1_47
             php: '8.4'
@@ -119,6 +110,5 @@ jobs:
           php maintenance/update.php --quick
       - name: Run integration suite
         working-directory: mediawiki
-        # MediaWiki 1.47 removed tests/phpunit/phpunit.php; `composer phpunit`
-        # works on both (on 1.47 it first generates the PHPUnit config).
+        # `composer phpunit` generates the PHPUnit config before it runs.
         run: composer phpunit -- extensions/ReceiptScanner/tests/phpunit/integration/
